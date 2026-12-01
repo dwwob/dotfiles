@@ -28,6 +28,7 @@ dotfiles/
 │   ├── .bash_aliases
 │   ├── .bashrc
 │   ├── .powerlineconfig.sh
+│   ├── diabetes-log-summary.py
 │   └── update_mealplan.py (symlink)
 ├── git/
 │   └── .gitconfig
