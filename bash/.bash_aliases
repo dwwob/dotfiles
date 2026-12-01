@@ -1,4 +1,3 @@
-# ~/.dotfiles/bash/.bash_aliases
 # Bash Aliases & Functions
 # =========================================================================
 
@@ -11,6 +10,36 @@ fastfetch
 # Medical & Health Workflow
 # =========================================================================
 # Instantly opens your Type 2 Diabetes Remission Plan inside Neovim
+# Diabetes log backup — paste into ~/.bash_aliases (where mealplan() lives),
+# then reload with: source ~/.bash_aliases
+# This does NOT define bkp — your own bkp program is left alone.
+# It uses a separate diabetes-only helper, mealplan_bkp().
+
+# mealplan_bkp <file> — copy <file> beside itself with a dated name.
+# Example: diabetes_log_2026-11-29.md -> diabetes_log_2026-11-29.md.bak-20261129-213000
+# The .bak-... suffix means the monthly summary script (which reads
+# diabetes_log_*.md) never counts a backup as another day's log.
+mealplan_bkp() {
+  local file="$1"
+  local stamp backup
+  if [[ -z "$file" ]]; then
+    printf 'mealplan_bkp: give me a file, e.g. mealplan_bkp ~/Documents/log/glusecose/diabetes_log_2026-11-29.md\n' >&2
+    return 1
+  fi
+  if [[ ! -f "$file" ]]; then
+    printf 'mealplan_bkp: no such file: %s\n' "$file" >&2
+    return 1
+  fi
+  stamp=$(date +%Y%m%d-%H%M%S)
+  backup="$file.bak-$stamp"
+  # Never overwrite an older backup made in the same second.
+  if [[ -e "$backup" ]]; then
+    backup="$file.bak-$stamp-2"
+  fi
+  cp "$file" "$backup" || return 1
+  printf 'Backed up to: %s\n' "$backup"
+}
+
 mealplan() {
   local template="$HOME/.local/share/mealplan/diabetes_meal_plan_template.md"
   local today file log_dir
@@ -32,12 +61,16 @@ mealplan() {
     cp "$template" "$file" || return 1
   fi
 
+  # Back up today's log before the fill-in script saves over it in place.
+  # Uses the diabetes-only helper above, NOT your general bkp program.
+  mealplan_bkp "$file" || return 1
+
   # Call the isolated external utility script safely away from blesh
   python3 "$HOME/.local/bin/update_mealplan.py" "$file" "$today"
 
   nvim "$file"
 }
-
+Note: this step is not yet on your laptop — it only starts working after you paste it into ~/.bash_aliases there and reload it. Your logs stay on your laptop and are not shared anywhere.
 # =========================================================================
 # System Navigation
 # =========================================================================
@@ -99,6 +132,9 @@ dot-push() {
 # =========================================================================
 # Git Workflow
 # =========================================================================
+# NOTE: gs/gss, ga/gaa and la/ld above are intentional variants, not
+# duplicates — gs is the short status, gss the full status; ga stages
+# everything, gaa stages named files; la hides . and .., ld shows them.
 alias gs='git status -sb'          # Short, high-visibility branch summary status
 alias gss='git status'             # Full raw repository status
 alias gaa='git add'                # Stage specific targeted asset paths
@@ -115,7 +151,7 @@ alias glog="git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset
 # =========================================================================
 # WordPress & Podman Container Workflows
 # =========================================================================
-
+alias wordpress='cd ~/projects/my-wordpress-site/'
 # 1. Start your development environment and instantly repair volume locks
 wp-start() {
   echo "🚀 Waking up your Podman WordPress infrastructure stack..."

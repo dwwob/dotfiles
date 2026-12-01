@@ -32,6 +32,7 @@ export PAGER="most"
 
 # Call powerline-go configs
 if [ -f ~/.powerlineconfig.sh ]; then
+  # shellcheck source=/dev/null
   source ~/.powerlineconfig.sh
 fi
 
@@ -39,13 +40,16 @@ fi
 # ALIASES & COMPLETIONS
 # =========================================================================
 
+# shellcheck source=/dev/null
 test -s ~/.alias && . ~/.alias || true
 
 if [ -f ~/.bash_aliases ]; then
+  # shellcheck source=/dev/null
   . ~/.bash_aliases
 fi
 
 if [ -f ~/.bash_aliases_local ]; then
+  # shellcheck source=/dev/null
   . ~/.bash_aliases_local
 fi
 
@@ -54,6 +58,7 @@ fi
 # =========================================================================
 # Starts here, attaches at the end.
 
+# shellcheck source=/dev/null
 [[ $- == *i* ]] && source ~/.local/share/blesh/ble.sh --noattach
 
 # This line seals the environment loop and intercepts prompt configurations safely
@@ -78,4 +83,5 @@ alias weather='curl -s "wttr.in/Paola,Kansas"'
 # =========================================================================
 
 eval "$(zoxide init bash)"
-alias tp='trash-put'
+# NOTE: alias tp='trash-put' removed — it was a duplicate of
+# alias rm='trash-put' in ~/.bash_aliases_local. Use rm instead.
