@@ -4,6 +4,11 @@ Plan
 
 ### Example Meal Plan
 
+> [!IMPORTANT]
+> Remember to change the meds and stuff per your Doctors instruction this is meant as a Example only
+
+---
+
 ### Day 1
 
 - **Breakfast:** 3 scrambled eggs in olive oil with a large handful of fresh spinach; 1/2 fresh avocado.

@@ -1,5 +1,10 @@
 # 🩺 Type 2 Diabetes Remission Plan & Logs
 
+> [!IMPORTANT]
+> Remember to change the meds and stuff per your Doctors instruction this is meant as a Example only
+
+---
+
 ## 🥗 3-Day Glucose Stabilization Plan
 
 ### Example Meal Plan
