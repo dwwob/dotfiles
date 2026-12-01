@@ -84,7 +84,6 @@ dotfiles/
 ├── .gitignore
 ├── LICENSE
 └── README.md
-
 ```
 
 > [!WARNING]
@@ -208,65 +207,50 @@ To add a word under your cursor to your global dictionary so it permanently stop
 
 ---
 
-## 🎁 Bonus
-
-If you are diabetic, you can type `mealplan` in your shell for a sample 3-day meal plan and glucose tracker. The plan will let you enter your info multiple times a day and keep track, so you don't have to make a new one if you need to add to it later in the day. Then, when it is the next day, it will start a new tracking when you invoke `mealplan` for that day. Each of your daily logs will be in your Documents folder by date. This does not send any data or trackers — it is all kept in the Documents folder. Make sure you source your bashrc before it will work. If your bashrc didn't update to the new one, then just copy and paste from that section of my bash aliases file to your bashrc, or wherever you keep your aliases, and then save and source bashrc. Then just type `mealplan` in your shell. (Only tested on bash.)
+## 🎁 Bonus: Diabetes Meal Plan & Daily Log
 
 > [!IMPORTANT]
 > Remember to change the meds and stuff per your Doctors instruction this is meant as a Example only
 
 ### What it is
 
-An example Type 2 diabetes meal plan and daily log, with a heart plan
-mixed in. It is an example only — not medical advice, and not a
-prescription. Change all medicines, doses, limits, and targets to what
-your own doctor or dietitian tells you. If they give you a different
-limit, use theirs.
+An example Type 2 diabetes meal plan and daily log, with a heart plan mixed in. It is an example only — not medical advice, and not a prescription. Change all medicines, doses, limits, and targets to what your own doctor or dietitian tells you. If they give you a different limit, use theirs.
 
-No personal information is in the template. All medicine doses, limits,
-dates, and readings in it are blank — fill in your own.
+No personal information is in the template. All medicine doses, limits, dates, and readings in it are blank — fill in your own.
 
 The template has:
 
 - A 3-day example meal plan and grocery list
-- A heart plan — sodium 600mg or under per serving, no processed meats,
-  no butter / lard / heavy cream / mayo, olive oil instead, lean protein
-  and fish — with blanks for your doctor's sodium and saturated fat limits
+- A heart plan — sodium 600mg or under per serving, no processed meats, no butter / lard / heavy cream / mayo, olive oil instead, lean protein and fish — with blanks for your doctor's sodium and saturated fat limits
 - Doctor questions to bring to your appointment
-- A Daily Log — glucose, medicines, heart check (sodium, saturated fat,
-  blood pressure if you checked it, lean protein or fish, heart-friendly
-  meals), meals, and post-dinner walk
+- A Daily Log — glucose, medicines, heart check (sodium, saturated fat, blood pressure if you checked it, lean protein or fish, heart-friendly meals), meals, and post-dinner walk
+
+If you are diabetic, you can type `mealplan` in your shell for a sample 3-day meal plan and glucose tracker. The plan will let you enter your info multiple times a day and keep track, so you don't have to make a new one if you need to add to it later in the day. Then, when it is the next day, it will start a new tracking when you invoke `mealplan` for that day. Each of your daily logs will be in your Documents folder by date. This does not send any data or trackers — it is all kept in the Documents folder. Make sure you source your bashrc before it will work. If your bashrc didn't update to the new one, then just copy and paste from that section of my bash aliases file to your bashrc, or wherever you keep your aliases, and then save and source bashrc. Then just type `mealplan` in your shell. (Only tested on bash.)
 
 ### Files involved
 
 ```text
 ~/.dotfiles/bash/
 ├── diabetes_meal_plan_template.md   # the example template
+├── diabetes-log-summary.py
 └── update_mealplan.py -> .local/bin/update_mealplan.py
 ```
 
-- `diabetes_meal_plan_template.md` — the template above.
-- `update_mealplan.py` — the fill-in script. It prompts you for the
-  blanks in the Daily Log only, and asks y/n for each `[ ]` checkbox
-  in the Daily Log (`y` becomes `[x]`). It does not prompt for the
-  blanks at the top of the page, in the meal plan.
-- `mealplan()` — the shell function that opens today's log. It lives
-  in `~/.bash_aliases`. It copies the template to today's log file
-  if there is not one yet, runs `update_mealplan.py` on it, then
-  opens it in `nvim`.
+- `diabetes_meal_plan_template.md` — the template above, at `bash/.local/share/mealplan/diabetes_meal_plan_template.md`.
+- `update_mealplan.py` — the fill-in script, at `bash/.local/bin/update_mealplan.py`. It prompts you for the blanks in the Daily Log only, and asks y/n for each `[ ]` checkbox in the Daily Log (`y` becomes `[x]`). It does not prompt for the blanks at the top of the page, in the meal plan.
+- `diabetes-log-summary.py` — builds the monthly summary for your doctor, at `bash/diabetes-log-summary.py`. `~/diabetes-log-summary.py` is a symlink to it.
+- `mealplan()` — the shell function that opens today's log. It lives in `~/.bash_aliases`. It copies the template to today's log file if there is not one yet, runs `update_mealplan.py` on it, then opens it in `nvim`.
+- `h1cm` and `docreport` — the aliases that run the monthly summary. They live in `~/.bash_aliases`.
 
 ### How to set it up
 
-1. Clone the dotfiles as above, and make sure your bashrc is sourced
-   so `mealplan()` is loaded:
+1. Clone the dotfiles as above, and make sure your bashrc is sourced so `mealplan()` is loaded:
 
    ```bash
    source ~/.bashrc
    ```
 
-   If your bashrc did not update to the new one, copy the `mealplan()`
-   section from the bash aliases file to your bashrc, or wherever you
-   keep your aliases, then save and source your bashrc.
+   If your bashrc did not update to the new one, copy the `mealplan()` section from the bash aliases file to your bashrc, or wherever you keep your aliases, then save and source your bashrc.
 
 2. Fill in your own details in the template, per your doctor:
 
@@ -274,9 +258,7 @@ The template has:
    nvim ~/.local/share/mealplan/diabetes_meal_plan_template.md
    ```
 
-   Fill in your doctor's daily sodium and saturated fat limits, your
-   medicine names, doses, and times, and your doctor questions.
-   Do not copy anyone else's doses or limits.
+   Fill in your doctor's daily sodium and saturated fat limits, your medicine names, doses, and times, and your doctor questions. Do not copy anyone else's doses or limits.
 
 3. Make a folder for your daily logs, if it is not there yet:
 
@@ -294,57 +276,40 @@ mealplan
 
 That will:
 
-1. Copy the template to today's log if there is not one yet:
-   `~/Documents/log/glusecose/diabetes_log_YYYY-MM-DD.md`
-2. Ask you the fill-in questions for the Daily Log, and y/n for
-   each checkbox in the Daily Log.
+1. Copy the template to today's log if there is not one yet: `~/Documents/log/glusecose/diabetes_log_YYYY-MM-DD.md`
+2. Ask you the fill-in questions for the Daily Log, and y/n for each checkbox in the Daily Log.
 3. Open today's log in `nvim`.
 
-You can enter your info multiple times a day and keep track — you
-do not have to make a new one if you need to add to it later in the
-day. Just type `mealplan` again and it opens the same day's log.
-When it is the next day, it will start a new tracking when you
-invoke `mealplan` for that day.
+You can enter your info multiple times a day and keep track — you do not have to make a new one if you need to add to it later in the day. Just type `mealplan` again and it opens the same day's log. When it is the next day, it will start a new tracking when you invoke `mealplan` for that day.
 
-Each daily log is in your Documents folder by date. This does not
-send any data or trackers — it is all kept in the Documents folder.
+Each daily log is in your Documents folder by date. This does not send any data or trackers — it is all kept in the Documents folder.
 
 ### Back up before you edit (optional, recommended)
 
-Before you edit today's log, back it up beside itself with a dated
-name, for example:
+Before you edit today's log, back it up beside itself with a dated name, for example:
 
 ```text
 diabetes_log_YYYY-MM-DD.md.bak-YYYYMMDD-HHMMSS
 ```
 
-Do not replace your own general backup program. Use a separate
-diabetes-only helper for this one job, so your own backup program
-is left alone.
+`mealplan` backs up the log first, using `mealplan_bkp`, before it edits anything. Do not replace your own general backup program. Use a separate diabetes-only helper for this one job, so your own backup program is left alone.
 
 ### Monthly summary for your doctor (optional)
 
-`diabetes-log-summary.py` makes one summary page per month for your
-doctor from your daily logs, instead of printing every daily page.
-Run it before the month changes if you want that month's summary:
+`diabetes-log-summary.py` makes one summary page per month for your doctor from your daily logs, instead of printing every daily page. Run it before the month changes if you want that month's summary:
 
 ```bash
-python3 ~/diabetes-log-summary.py --month YYYY-MM
+h1cm
 ```
 
-For example, for November 2026:
+Or the same thing:
 
 ```bash
-python3 ~/diabetes-log-summary.py --month 2026-11
+docreport
 ```
 
-It reads `~/Documents/log/glusecose` and writes the summary to
-`~/Documents/log/glusecose/summaries/diabetes_summary_YYYY-MM.md`.
+It reads `~/Documents/log/glusecose` and writes the summary to `~/Documents/log/glusecose/summaries/diabetes_summary_YYYY-MM.md`.
 
-The summary includes, when you logged them: glucose readings,
-Metformin AM and PM separately, other medicines as days ticked,
-heart check, post-dinner walk, water, and meals logged. Blank items
-show as `—`. Blood pressure only shows when you wrote a reading in.
+The summary includes, when you logged them: glucose readings, Metformin AM and PM separately, other medicines as days ticked, heart check, post-dinner walk, water, and meals logged. Blank items show as `—`. Blood pressure only shows when you wrote a reading in.
 
-Your logs stay on your own computer. Nothing here sends, uploads,
-or shares them anywhere.
+Your logs stay on your own computer. Nothing here sends, uploads, or shares them anywhere.
