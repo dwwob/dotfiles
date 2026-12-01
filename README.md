@@ -17,54 +17,73 @@ A minimal, high-performance, and deeply modularized configuration suite built ex
 The layout utilizes a highly granular architecture. By grouping plugins into isolated subdirectories under `nvim/.config/nvim/lua/plugins/`, the core `init.lua` orchestrator scans and mounts configurations dynamically using a fast native filesystem loop, removing the need for manual file requirements.
 
 ```text
-~/.dotfiles/
-├── .gitignore
+dotfiles/
 ├── bash/
-│   ├── diabetes_meal_plan_template.md
-│   └── update_mealplan.py -> .local/bin/update_mealplan.py
+│   ├── .local/
+│   │   ├── bin/
+│   │   │   └── update_mealplan.py
+│   │   └── share/
+│   │       └── mealplan/
+│   │           └── diabetes_meal_plan_template.md
+│   ├── .bash_aliases
+│   ├── .bashrc
+│   ├── .powerlineconfig.sh
+│   └── update_mealplan.py (symlink)
 ├── git/
+│   └── .gitconfig
+├── nvim/
+│   └── .config/
+│       └── nvim/
+│           ├── doc/
+│           │   └── nvim.txt
+│           ├── lua/
+│           │   ├── config/
+│           │   │   ├── auto.lua
+│           │   │   ├── filetypes.lua
+│           │   │   ├── keybinds.lua
+│           │   │   ├── lazy.lua
+│           │   │   └── options.lua
+│           │   └── plugins/
+│           │       ├── coding/
+│           │       │   ├── blink-lib.lua
+│           │       │   ├── blink.lua
+│           │       │   ├── cobol-snippets.lua
+│           │       │   ├── conform.lua
+│           │       │   ├── emmet-vim.lua
+│           │       │   ├── goto-preview.lua
+│           │       │   ├── lsp-signature.lua
+│           │       │   ├── mason.lua
+│           │       │   ├── nvim-lint.lua
+│           │       │   ├── nvim-lspconfig.lua
+│           │       │   ├── treesitter.lua
+│           │       │   └── ts-autopairs.lua
+│           │       ├── core/
+│           │       │   ├── git.lua
+│           │       │   └── toggleterm.lua
+│           │       ├── editor/
+│           │       │   ├── inline.lua
+│           │       │   ├── telescope.lua
+│           │       │   ├── trouble.lua
+│           │       │   ├── vim-fugitive.lua
+│           │       │   └── which-key.lua
+│           │       ├── ui/
+│           │       │   ├── color.lua
+│           │       │   ├── indent-blankline.lua
+│           │       │   ├── lualine.lua
+│           │       │   └── neotree.lua
+│           │       ├── mini-nvim.lua
+│           │       ├── snacks.lua
+│           │       └── ui.lua
+│           ├── snippets/
+│           │   ├── c.json
+│           │   ├── cobol.json
+│           │   └── python.json
+│           ├── init.lua
+│           └── package.json
+├── .gitignore
 ├── LICENSE
-├── nvim/.config/nvim/
-│   ├── init.lua
-│   └── lua/
-│       ├── config/
-│       │   ├── auto.lua
-│       │   ├── filetypes.lua
-│       │   ├── keybinds.lua
-│       │   ├── lazy.lua
-│       │   └── options.lua
-│       └── plugins/
-│           ├── coding/
-│           │   ├── blink-lib.lua
-│           │   ├── blink.lua
-│           │   ├── cobol_snippets.lua
-│           │   ├── conform.lua
-│           │   ├── emmet_vim.lua
-│           │   ├── goto-preview.lua
-│           │   ├── lsp_signature.lua
-│           │   ├── mason.lua
-│           │   ├── nvim-lint.lua
-│           │   ├── nvim-lspconfig.lua
-│           │   ├── treesitter.lua
-│           │   └── ts-autopairs.lua
-│           ├── core/
-│           │   ├── git.lua
-│           │   └── toggleterm.lua
-│           ├── editor/
-│           │   ├── inline.lua
-│           │   ├── telescope.lua
-│           │   ├── trouble.lua
-│           │   ├── vim-fugitive.lua
-│           │   └── which-key.lua
-│           ├── mini-nvim.lua
-│           ├── snacks.lua
-│           ├── ui/
-│           │   ├── color.lua
-│           │   ├── indent-blankline.lua
-│           │   ├── lualine.lua
-│           │   └── neotree.lua
-│           └── ui.lua
 └── README.md
+
 ```
 
 > [!WARNING]
@@ -139,22 +158,22 @@ This workspace maps key configurations explicitly to maximize editing speed. The
 
 Change editor behavior on the fly with immediate status bar notifications or toggle integrated terminal shells:
 
-| Keystroke | Action description | UI / status indication |
-| :--- | :--- | :--- |
-| `<leader>tw` | Toggle development deprecation warnings | ⚠️ Warn log / 🔇 Muted banner |
-| `<leader>tn` | Toggle line numbers (relative / absolute) | 🔢 Relative ON / ABSOLUTE banner |
-| `<leader>ts` | Toggle visual spell check highlights | 🔤 Interactive status check icon |
-| `<leader>tl` | Toggle editor line wrap options | ↔️ Wrap ON / OFF notification |
-| `<leader>tx` | Toggle project-wide diagnostics split view | 🔍 Global Trouble error tray panel |
-| `<leader>td` | Toggle buffer-only diagnostic error list | 🩺 Active file buffer Trouble view |
-| `<leader>tq` | Toggle Quickfix layout manager window | 🛠️ Project tracking Quickfix tray |
-| `<leader>tc` | **Compile and run current script** | 🔨 Compiles C/C++, Python or COBOL on-demand |
-| `<leader>tg` | Toggle Lazygit application dashboard | 📊 Fullscreen transient floating panel |
-| `<leader>th` | Open horizontal terminal split | 📥 Bottom layout split panel |
-| `<leader>tv` | Open vertical terminal split | ➡️ Right layout split panel |
-| `<leader>tf` | Open floating shell window | 🎚️ Centered curved floating interface |
-| `<leader>tp` | **Start realtime HTML viewer** | 🌐 Launches browser-sync + Yakuake roll-up |
-| `<leader>tP` | **Stop realtime HTML viewer** | 🛑 Kills background node network tasks |
+| Keystroke    | Action description                         | UI / status indication                       |
+| :----------- | :----------------------------------------- | :------------------------------------------- |
+| `<leader>tw` | Toggle development deprecation warnings    | ⚠️ Warn log / 🔇 Muted banner                |
+| `<leader>tn` | Toggle line numbers (relative / absolute)  | 🔢 Relative ON / ABSOLUTE banner             |
+| `<leader>ts` | Toggle visual spell check highlights       | 🔤 Interactive status check icon             |
+| `<leader>tl` | Toggle editor line wrap options            | ↔️ Wrap ON / OFF notification                |
+| `<leader>tx` | Toggle project-wide diagnostics split view | 🔍 Global Trouble error tray panel           |
+| `<leader>td` | Toggle buffer-only diagnostic error list   | 🩺 Active file buffer Trouble view           |
+| `<leader>tq` | Toggle Quickfix layout manager window      | 🛠️ Project tracking Quickfix tray            |
+| `<leader>tc` | **Compile and run current script**         | 🔨 Compiles C/C++, Python or COBOL on-demand |
+| `<leader>tg` | Toggle Lazygit application dashboard       | 📊 Fullscreen transient floating panel       |
+| `<leader>th` | Open horizontal terminal split             | 📥 Bottom layout split panel                 |
+| `<leader>tv` | Open vertical terminal split               | ➡️ Right layout split panel                  |
+| `<leader>tf` | Open floating shell window                 | 🎚️ Centered curved floating interface        |
+| `<leader>tp` | **Start realtime HTML viewer**             | 🌐 Launches browser-sync + Yakuake roll-up   |
+| `<leader>tP` | **Stop realtime HTML viewer**              | 🛑 Kills background node network tasks       |
 
 ---
 
