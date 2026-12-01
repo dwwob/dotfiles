@@ -70,7 +70,9 @@ mealplan() {
 
   nvim "$file"
 }
-Note: this step is not yet on your laptop — it only starts working after you paste it into ~/.bash_aliases there and reload it. Your logs stay on your laptop and are not shared anywhere.
+
+alias h1cm='python3 ~/diabetes-log-summary.py --month $(date +%Y-%m)'
+alias docreport='python3 ~/diabetes-log-summary.py --month $(date +%Y-%m)'
 # =========================================================================
 # System Navigation
 # =========================================================================
