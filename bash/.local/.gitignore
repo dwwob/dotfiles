@@ -1,0 +1,9 @@
+# Personal daily logs and monthly summaries — never commit these.
+diabetes_log_*.md
+summaries/
+diabetes_summary_*.md
+
+# Python bytecode
+__pycache__/
+*.pyc
+share/mealplan/diabetes_meal_plan_template.md

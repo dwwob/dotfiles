@@ -8,29 +8,37 @@ WHAT IT DOES
     It skips the repeated meal plan / grocery list at the top of each
     file and only uses the DAILY LOG section at the bottom.
 
-HOW TO RUN IT (on your laptop)
+HOW TO RUN IT
     1. Save this file somewhere easy, for example your home folder.
     2. Open a terminal and run:
 
         python3 diabetes-log-summary.py
 
-    That looks in ~/Documents/log/glusecose by default — the folder
-    you gave — and writes the summaries to a new "summaries" folder
-    inside it, for example:
-        ~/Documents/log/glusecose/summaries/diabetes_summary_2026-11.md
+    By default it looks in ~/Documents/log/glusecose and writes the
+    summaries to a "summaries" folder inside it, for example:
+        ~/Documents/log/glusecose/summaries/diabetes_summary_2026-01.md
+
+    Edit DEFAULT_LOG_DIR below if your logs live somewhere else, or
+    pass your folder on the command line (see OPTIONS).
 
     3. Open a summary file and print that one page for the doctor.
        In most editors you can also export / print it as a PDF.
 
 OPTIONS
     Only one month:
-        python3 diabetes-log-summary.py --month 2026-11
+        python3 diabetes-log-summary.py --month 2026-01
 
     A different log folder:
         python3 diabetes-log-summary.py ~/Documents/log/glusecose
 
     See all options:
         python3 diabetes-log-summary.py --help
+
+CUSTOMIZING THE MEDICINE LIST
+    The OTHER_MEDICINES list below holds example medicine names.
+    Replace them with your own medicines, spelled the same way as
+    the "- **Name Dose:**" lines in your daily log template, and the
+    summary will count the days each one was ticked as taken.
 
 METFORMIN LINE IN YOUR DAILY LOGS / TEMPLATE
     Record a separate dose for AM and for PM, like this:
@@ -43,13 +51,12 @@ METFORMIN LINE IN YOUR DAILY LOGS / TEMPLATE
     shows as 'AM 1000mg + PM 1000mg', or just the side filled in.
     Leave a blank as ____mg if there is no dose to record there.
 
-    To use it in new logs, change that one line in your template
-    (~/.local/share/mealplan/diabetes_meal_plan_template.md) to the
-    line above. Old logs with the old single-dose line, e.g.
+    Old logs with the old single-dose line, e.g.
     '1000mg [x] AM / [x] PM', still read fine.
 
 Notes: Python 3 only, no extra installs needed. Your log files are
-only read — they are never changed or uploaded anywhere.
+only read — they are never changed or uploaded anywhere. This tool
+only summarizes what you logged; it is not medical advice.
 """
 
 import argparse
@@ -60,11 +67,31 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
+# ---------------------------------------------------------------------------
+# Settings you may want to edit
+# ---------------------------------------------------------------------------
+
+# Where your daily logs live if you don't pass a folder on the
+# command line. Change this to your own log folder.
 DEFAULT_LOG_DIR = Path.home() / "Documents" / "log" / "glusecose"
-ALT_LOG_DIR = Path.home() / "Documents" / "log" / "glucose"
+
+# Example medicines counted in the summary. Replace these names with
+# your own, matching the "- **Name Dose:**" lines in your template.
+OTHER_MEDICINES = [
+    "Atorvastatin",
+    "Metoprolol",
+    "Losartan",
+    "Aspirin",
+    "Dapagliflozin",
+    "Albuterol",
+]
 
 
-def first_number(text):
+# ---------------------------------------------------------------------------
+# Small helpers for pulling values out of log lines
+# ---------------------------------------------------------------------------
+
+def first_number(text: str):
     """Return the first number in text as int/float, or None."""
     if not text:
         return None
@@ -75,7 +102,7 @@ def first_number(text):
     return int(value) if value == int(value) else value
 
 
-def glucose_value(section, label_pattern):
+def glucose_value(section: str, label_pattern: str):
     """Find a labelled glucose line and return its mg/dL value, or None.
 
     Blank lines in the logs look like '_____ mg/dL' — they have no
@@ -92,7 +119,7 @@ def glucose_value(section, label_pattern):
     return None
 
 
-def checked_option(line, options):
+def checked_option(line: str, options: list[str]) -> str:
     """Return which option has [x] next to it, or '' if none."""
     for opt in options:
         # Matches '[x] AM' and 'AM [x]' style, case-insensitive.
@@ -103,14 +130,15 @@ def checked_option(line, options):
     return ""
 
 
-def line_for(section, label_pattern):
+def line_for(section: str, label_pattern: str) -> str:
+    """Return the first line matching a label pattern, or ''."""
     for line in section.splitlines():
         if re.search(label_pattern, line, re.IGNORECASE):
             return line
     return ""
 
 
-def filled_text(line):
+def filled_text(line: str) -> str:
     """Text after the label colon, or '' if it is blank/underlines."""
     if ":" not in line:
         return ""
@@ -127,7 +155,11 @@ def filled_text(line):
     return text
 
 
-def _dose_after(line, label):
+# ---------------------------------------------------------------------------
+# Metformin dose parsing (AM and PM recorded separately)
+# ---------------------------------------------------------------------------
+
+def _dose_after(line: str, label: str) -> str:
     """Dose in mg written after AM/PM in the new format, or ''.
 
     Matches 'AM 1000mg' / 'PM 500 mg'. The search does not cross '/'
@@ -144,7 +176,7 @@ def _dose_after(line, label):
     return m.group(1) if m else ""
 
 
-def parse_metformin(med_line):
+def parse_metformin(med_line: str) -> str:
     """Return the Metformin entry for the summary table, or ''.
 
     New format — a separate dose for each time:
@@ -207,7 +239,11 @@ def parse_metformin(med_line):
     return " + ".join(parts)
 
 
-def section_after(text, header_pattern):
+# ---------------------------------------------------------------------------
+# Parsing one daily log file into a row of values
+# ---------------------------------------------------------------------------
+
+def section_after(text: str, header_pattern: str) -> str:
     """Return the text from a header to the next ### header."""
     m = re.search(header_pattern, text, re.IGNORECASE)
     if not m:
@@ -217,9 +253,12 @@ def section_after(text, header_pattern):
     return parts[0]
 
 
-def parse_file(path):
+def parse_file(path: Path) -> dict:
+    """Read one daily log file and return its values as a dict."""
     text = path.read_text(encoding="utf-8", errors="replace")
 
+    # The date comes from the filename, falling back to the
+    # "DAILY LOG: YYYY-MM-DD" heading inside the file.
     m = re.search(r"diabetes_log_(\d{4}-\d{2}-\d{2})", path.name)
     if m:
         day = m.group(1)
@@ -230,23 +269,24 @@ def parse_file(path):
     # Only the daily log matters; ignore the repeated plan above it.
     daily = text.split("DAILY LOG", 1)[-1] if "DAILY LOG" in text else text
 
+    # --- HbA1c, if it was filled in on this log. ---
     hba1c = None
     hba1c_line = line_for(daily, r"HbA1c")
     if hba1c_line:
         mh = re.search(r"(\d+(?:\.\d+)?)\s*%", hba1c_line)
         hba1c = first_number(mh.group(0)) if mh else None
 
+    # --- Metformin, with separate AM and PM doses. ---
     med_line = line_for(daily, r"Metformin Dose")
     metformin = parse_metformin(med_line)
 
-    # Other medicines: a [x] on the dose line means it was taken.
+    # --- Other medicines: a [x] on the dose line means taken. ---
     other_meds = {}
-    for med_name in ["Atorvastatin", "Metoprolol", "Losartan",
-                     "Aspirin", "Dapagliflozin", "Albuterol"]:
+    for med_name in OTHER_MEDICINES:
         med_row = line_for(daily, med_name + r" Dose")
         other_meds[med_name] = bool(med_row and "[x]" in med_row.lower())
 
-    # Heart Check (from the merged heart-plan template).
+    # --- Heart Check section. ---
     heart = {}
     sodium_line = line_for(daily, r"Sodium today")
     heart["sodium"] = first_number(sodium_line) if sodium_line else None
@@ -265,6 +305,7 @@ def parse_file(path):
     butter_line = line_for(daily, r"Butter / lard")
     heart["no_butter"] = bool(butter_line and "[x]" in butter_line.lower())
 
+    # --- Symptoms and water. ---
     urine = checked_option(line_for(daily, r"Frequent Urination"),
                            ["None", "Mild", "Active"])
 
@@ -274,6 +315,7 @@ def parse_file(path):
         mw = re.search(r":\**\s*(\d+(?:\.\d+)?)\s*/\s*8", water_line)
         water = mw.group(1) if mw else ""
 
+    # --- Meals from the Nutrition section. ---
     nutrition = section_after(daily, r"NUTRITION")
     meals = {}
     for key, label in [("Breakfast", r"\*\*Breakfast:\*\*"),
@@ -282,9 +324,11 @@ def parse_file(path):
                        ("Snacks", r"\*\*Snacks:\*\*")]:
         meals[key] = filled_text(line_for(nutrition, label))
 
+    # --- Post-dinner walk. ---
     walk_line = line_for(daily, r"Post-Dinner.*Walk")
     walk = checked_option(walk_line, ["Completed", "Missed"])
 
+    # --- Glucose readings, one per labelled line. ---
     return {
         "date": day,
         "hba1c": hba1c,
@@ -303,11 +347,17 @@ def parse_file(path):
     }
 
 
-def fmt(value):
+# ---------------------------------------------------------------------------
+# Building the one-page monthly summary (Markdown)
+# ---------------------------------------------------------------------------
+
+def fmt(value) -> str:
+    """Show a value, or an em dash when it was not logged."""
     return str(value) if value not in (None, "") else "—"
 
 
-def stats(values):
+def stats(values: list) -> str:
+    """Average, range, and count for a list of glucose readings."""
     vals = [v for v in values if v is not None]
     if not vals:
         return "no readings logged"
@@ -315,7 +365,8 @@ def stats(values):
     return f"average {avg:.0f} mg/dL, range {min(vals)}–{max(vals)}, {len(vals)} reading(s)"
 
 
-def missing_days(month, logged_dates):
+def missing_days(month: str, logged_dates: set) -> list[str]:
+    """Dates in the month that have no log file (up to today)."""
     year, mon = (int(x) for x in month.split("-"))
     last_day = calendar.monthrange(year, mon)[1]
     end = date(year, mon, last_day)
@@ -331,7 +382,8 @@ def missing_days(month, logged_dates):
     return missing
 
 
-def build_summary(month, rows):
+def build_summary(month: str, rows: list[dict]) -> str:
+    """Build the Markdown summary text for one month of log rows."""
     rows = sorted(rows, key=lambda r: r["date"])
     logged = [r["date"] for r in rows]
     missing = missing_days(month, set(logged))
@@ -340,6 +392,7 @@ def build_summary(month, rows):
     walks_missed = sum(1 for r in rows if r["walk"] == "Missed")
     walks_marked = walks_done + walks_missed
 
+    # --- Header: month, days logged, days missing, HbA1c. ---
     month_name = date.fromisoformat(rows[0]["date"]).strftime("%B %Y")
     lines = [
         f"# Diabetes Log Summary — {month_name}",
@@ -350,6 +403,8 @@ def build_summary(month, rows):
     ]
     if hba1c_vals:
         lines.append(f"HbA1c in these logs: {hba1c_vals[-1]} %")
+
+    # --- At a glance: glucose averages and the walk record. ---
     lines += [
         "",
         "## At a glance",
@@ -362,7 +417,8 @@ def build_summary(month, rows):
     ]
     if walks_marked:
         lines.append(f"- **Post-dinner walk:** completed {walks_done} of {walks_marked} marked days")
-    # Heart Check and other medicines, for the heart doctor.
+
+    # --- Heart Check totals and other-medicine day counts. ---
     sodium_vals = [r["heart"]["sodium"] for r in rows if r["heart"]["sodium"] is not None]
     satfat_vals = [r["heart"]["satfat"] for r in rows if r["heart"]["satfat"] is not None]
     bp_vals = [r["heart"]["bp"] for r in rows if r["heart"]["bp"]]
@@ -371,9 +427,9 @@ def build_summary(month, rows):
     no_proc_days = sum(1 for r in rows if r["heart"]["no_processed"])
     no_butter_days = sum(1 for r in rows if r["heart"]["no_butter"])
     med_counts = {}
-    for med_name in ["Atorvastatin", "Metoprolol", "Losartan",
-                     "Aspirin", "Dapagliflozin", "Albuterol"]:
+    for med_name in OTHER_MEDICINES:
         med_counts[med_name] = sum(1 for r in rows if r["other_meds"].get(med_name))
+
     lines += [
         "",
         "## Heart",
@@ -389,9 +445,12 @@ def build_summary(month, rows):
     lines.append(f"- **Heart-friendly meals ticked:** {hf_total}")
     lines.append(f"- **No processed meat:** {no_proc_days} of {len(rows)} day(s)")
     lines.append(f"- **No butter / lard / heavy cream / mayo:** {no_butter_days} of {len(rows)} day(s)")
+
     lines += ["", "## Medicines taken (days ticked)", ""]
     for med_name, count in med_counts.items():
         lines.append(f"- **{med_name}:** {count} of {len(rows)} day(s)")
+
+    # --- Daily readings table, one row per logged day. ---
     lines += [
         "",
         "## Daily readings (mg/dL)",
@@ -408,6 +467,8 @@ def build_summary(month, rows):
                 (f"{r['water']}/8" if r["water"] else "—"), fmt(r["urination"]),
             ]) + " |"
         )
+
+    # --- Meals that were filled in, grouped by day. ---
     meal_rows = [(r["date"], r["meals"]) for r in rows
                  if any(r["meals"].values())]
     lines += ["", "## Meals logged", ""]
@@ -421,7 +482,13 @@ def build_summary(month, rows):
     return "\n".join(lines)
 
 
-def main():
+# ---------------------------------------------------------------------------
+# Command-line entry point
+# ---------------------------------------------------------------------------
+
+def main() -> int:
+    """Find the log files, group them by month, write summaries."""
+    # --- Command-line options. ---
     parser = argparse.ArgumentParser(
         description="Make one summary page per month from daily diabetes logs.")
     parser.add_argument("log_dir", nargs="?", default=None,
@@ -429,12 +496,11 @@ def main():
     parser.add_argument("--output-dir", default=None,
                         help="where to write summaries (default: <log folder>/summaries)")
     parser.add_argument("--month", default=None,
-                        help="only this month, e.g. 2026-11")
+                        help="only this month, e.g. 2026-01")
     args = parser.parse_args()
 
+    # --- Locate the log folder. ---
     log_dir = Path(args.log_dir).expanduser() if args.log_dir else DEFAULT_LOG_DIR
-    if not log_dir.exists() and log_dir == DEFAULT_LOG_DIR and ALT_LOG_DIR.exists():
-        log_dir = ALT_LOG_DIR
     if not log_dir.exists():
         print(f"Log folder not found: {log_dir}")
         print("Check the spelling, or pass your folder, e.g.:")
@@ -446,6 +512,7 @@ def main():
         print(f"No diabetes_log_*.md files found in {log_dir}")
         return 1
 
+    # --- Parse each log and group the rows by month. ---
     by_month = defaultdict(list)
     for path in files:
         try:
@@ -462,6 +529,7 @@ def main():
         print("No logs matched. Check the --month value (YYYY-MM).")
         return 1
 
+    # --- Write one summary file per month. ---
     output_dir = Path(args.output_dir).expanduser() if args.output_dir else log_dir / "summaries"
     output_dir.mkdir(parents=True, exist_ok=True)
 

@@ -1,13 +1,15 @@
-# Type 2 Diabetes Remission Plan & Logs
+# Type 2 Diabetes Meal Plan & Daily Log Template
+
+> **Example template — customize it for yourself.** The meals, grocery
+> list, heart-plan notes, medicine lines, and doctor questions below are
+> examples to edit, not medical advice. Replace the medicine names and
+> doses with your own, fill in any limits your doctor or dietitian gives
+> you, and delete anything that does not apply to you. If your doctor
+> gives you a different limit or target, use theirs, not this plan's.
 
 Plan
 
 ### Example Meal Plan
-
-> [!IMPORTANT]
-> Remember to change the meds and stuff per your Doctors instruction this is meant as a Example only
-
----
 
 ### Day 1
 
@@ -76,58 +78,62 @@ Plan
 
 ## ❤️ HEART PLAN — goes with the diabetes plan
 
-For Daniel — stent in widow maker artery. Same heart-friendly rules as the Diabetes Recipe App. No new doctor limits invented here — blanks are for his doctor / dietitian.
+Example heart-friendly rules to discuss with your doctor / dietitian.
+No doctor limits are filled in here — the blanks are for limits your
+own doctor gives you.
 
 - **My doctor's daily sodium limit:** ____ mg
 - **My doctor's saturated fat limit:** ____ g per day
 - **Heart-friendly meal check:** sodium 600mg or under per serving, no processed meats, no butter, lard, heavy cream or mayonnaise — olive oil instead.
 - **Protein:** lean protein and fish with omega-3s when you can. Watch fatty beef cuts and portions.
 - **No processed meats:** bacon, sausage, ham, deli meat.
-- **No shellfish** — makes Daniel sick.
+- **Allergies / foods to avoid:** ____ (fill in your own)
 - **Fiber:** high fiber, vegetables and whole grains — helps heart and diabetes together.
 - **Salt:** low salt / low sodium. Check labels — sodium adds up fast.
-- **Meals:** smaller meals, don't overfill — also helps COPD breathing.
-- **Heart medicines are in the Daily Log below** — Atorvastatin, Metoprolol, Losartan, Aspirin — check them off at night, same as Metformin.
+- **Meals:** smaller meals, don't overfill.
+- **Heart medicines are in the Daily Log below** — check them off when taken, same as your diabetes medicines. Edit the medicine lines to match your own prescriptions.
 - **Doctor / dietitian wins:** if they give you a different limit, use theirs, not this plan.
 
 ---
 
 ## 📋 Questions to Bring to Your Doctor
 
-1. **Metformin Effectiveness:** Given that my HbA1c is currently at 10% after 6 years of diagnosis, is my current dose of Metformin still sufficient, or do we need to temporarily adjust it to bring my numbers down safely?
+Example questions — replace these with your own.
 
-<!-- 2. **Addressing Symptoms:** I am experiencing frequent urination right now. Are my kidneys spilling glucose because of the 10% baseline, and what is our target blood sugar range to stop this symptom? -->
-
-3. **Dietary Adjustments:** I am starting an intensive low-carbohydrate, high-fiber dietary plan to lower my blood sugar naturally. Do I need to monitor for low blood sugar (hypoglycemia), or does Metformin remain safe to take alongside a low-carb routine?
-
-<!-- 4. **OTC Monitoring:** I plan to start using an over-the-counter Continuous Glucose Monitor (like a Dexcom Stelo). What daily fasting and post-meal glucose numbers should I be aiming for on the log? -->
-
-5. **Heart Plan:** I have a stent in my widow maker artery. What are my daily sodium and saturated fat limits, and what portion size for lean beef / pork fits those limits?
+1. **Medicine effectiveness:** Is my current medicine dose still sufficient for my latest HbA1c, or do we need to adjust it to bring my numbers down safely?
+2. **Dietary adjustments:** If I follow a low-carbohydrate, high-fiber plan, do I need to monitor for low blood sugar (hypoglycemia), and does my medicine remain safe alongside it?
+3. **Targets:** What fasting and post-meal glucose numbers should I be aiming for on the log?
+4. **Heart plan:** What are my daily sodium and saturated fat limits, and what portion size for lean beef / pork fits those limits?
+5. **Calories:** Do I have a daily calorie target, and if so, what is it?
 
 ---
 
-## 📅 DAILY LOG: 2026-10-14
+## 📅 DAILY LOG: YYYY-MM-DD
 
 ### 🩸 GLUCOSE TRACKING
 
 - **HbA1c Last labs:** ____%
 - **Fasting (Morning):** ____ mg/dL _(Target: Under 100-130 mg/dL)_
+- **Missed morning check:** If you missed your fasting check, check 2 hours after breakfast instead — Time: ____ / What you ate: ____________________
 - **Post-Breakfast (2hr):** _____ mg/dL _(Target: Under 180 mg/dL)_
-- **Post-Lunch (2hr):** _____ mg/dL
-- **Post-Dinner (2hr):** _____ mg/dL
+- **Post-Lunch (2hr):** _____ mg/dL _(Target: Under 180 mg/dL)_
+- **Post-Dinner (2hr):** _____ mg/dL _(Target: Under 180 mg/dL)_
 - **Bedtime:** _____ mg/dL
 
 ### 💊 MEDICATION & SYMPTOMS
 
-<!-- - **Metformin Dose:**1000mg [x] AM / [x] PM -->
+<!-- Example medicine lines — edit the names, doses, and times to
+     match your own prescriptions, and delete any you don't take.
+     Keep the "- **Name Dose:**" wording so the summary script can
+     find each line. -->
 
 - **Metformin Dose:** AM ____mg [ ] / PM ____mg [ ]
-- **Atorvastatin Dose:** 80mg Night [ ]
-- **Metoprolol Dose:** 25mg Night [ ]
-- **Losartan Dose:** 25mg Night [ ]
-- **Aspirin Dose:** 81mg Night [ ]
-- **Dapagliflozin Dose:** 10mg Noon [ ]
-- **Albuterol Dose:** 90mcg As needed [ ]
+- **Atorvastatin Dose:** ____mg Night [ ]
+- **Metoprolol Dose:** ____mg Night [ ]
+- **Losartan Dose:** ____mg Night [ ]
+- **Aspirin Dose:** ____mg Night [ ]
+- **Dapagliflozin Dose:** ____mg Noon [ ]
+- **Albuterol Dose:** ____mcg As needed [ ]
 - **Frequent Urination:** [ ] None / [ ] Mild / [ ] Active
 - **Water Intake:** _____ / 8 Glasses
 
