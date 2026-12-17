@@ -19,33 +19,54 @@ script; they are never changed or sent anywhere.
 > If your doctor gives you a different limit, target, or dose, use
 > theirs — doctor limits win over anything in this repository.
 
-## Files
+## Where the files live in this repo
+
+These tools are part of a dotfiles repo, so they are not all in one
+folder. Paths below are from the root of the cloned repo:
 
 | File | What it is |
 |---|---|
-| `diabetes_meal_plan_template.md` | Example meal plan, grocery list, heart plan, doctor questions, and the daily log section. Copy it for each day and edit it to fit you. |
-| `update_mealplan.py` | Prompts through the Daily Log section of one log file, filling blanks (`____`) and check boxes (`[ ]`). |
-| `diabetes-log-summary.py` | Reads a folder of daily logs and writes one summary page per month. |
-| `example_diabetes_log_2026-01-15.md` | A filled-in daily log with fictional data, showing the format. |
+| `bash/.local/share/mealplan/diabetes_meal_plan_template.example.md` | Example meal plan, grocery list, heart plan, doctor questions, and the daily log section. Copy it, make it yours, then copy your version each day. |
+| `bash/.local/share/mealplan/example_diabetes_log_2026-01-15.md` | A filled-in daily log with fictional data, showing the format. |
+| `bash/.local/bin/update_mealplan.py` | Prompts through the Daily Log section of one log file, filling blanks (`____`) and check boxes (`[ ]`). |
+| `bash/diabetes-log-summary.py` | Reads a folder of daily logs and writes one summary page per month. |
+| `bash/.local/README.md` | This file. |
+| `bash/.local/LICENSE` | MIT license. |
+
+If you use GNU Stow on the `bash` package the way this repo is set up,
+those land at `~/.local/share/mealplan/…`, `~/.local/bin/update_mealplan.py`,
+and `~/diabetes-log-summary.py`. You do not need Stow to try the tools —
+the commands below work straight from a clone.
 
 ## How the daily flow works
 
-1. **Customize the template once.** Edit
-   `diabetes_meal_plan_template.md`: your medicines and doses, any
-   limits your doctor set, foods you must avoid, and your own doctor
-   questions. Keep the `- **Name Dose:**` wording on medicine lines
-   so the summary script can find them.
+Run these from the root of the cloned repo.
 
-2. **Each day, copy the template to a dated log file**, for example:
+1. **Make your own template once.** Copy the example somewhere of your
+   own and edit that copy — your medicines and doses, any limits your
+   doctor set, foods you must avoid, and your own doctor questions.
+   Keep the `- **Name Dose:**` wording on medicine lines so the
+   summary script can find them. Do not edit the `.example.md` file
+   in the repo; your filled-in template is personal and should stay
+   out of Git.
 
    ```sh
-   cp diabetes_meal_plan_template.md ~/Documents/log/glusecose/diabetes_log_2026-01-15.md
+   mkdir -p ~/Documents/log/glusecose
+   cp bash/.local/share/mealplan/diabetes_meal_plan_template.example.md ~/diabetes_meal_plan_template.md
+   ```
+
+   Then edit `~/diabetes_meal_plan_template.md` to fit you.
+
+2. **Each day, copy your template to a dated log file**, for example:
+
+   ```sh
+   cp ~/diabetes_meal_plan_template.md ~/Documents/log/glusecose/diabetes_log_2026-01-15.md
    ```
 
 3. **Fill it in with prompts:**
 
    ```sh
-   python3 update_mealplan.py ~/Documents/log/glusecose/diabetes_log_2026-01-15.md 2026-01-15
+   python3 bash/.local/bin/update_mealplan.py ~/Documents/log/glusecose/diabetes_log_2026-01-15.md 2026-01-15
    ```
 
    The script stamps the date on the Daily Log heading, then asks
@@ -61,7 +82,7 @@ script; they are never changed or sent anywhere.
 4. **Once a month, make the doctor summary:**
 
    ```sh
-   python3 diabetes-log-summary.py ~/Documents/log/glusecose
+   python3 bash/diabetes-log-summary.py ~/Documents/log/glusecose
    ```
 
    This writes `summaries/diabetes_summary_YYYY-MM.md` inside your
@@ -77,7 +98,7 @@ script; they are never changed or sent anywhere.
 
 ## Customizing the medicine list
 
-`diabetes-log-summary.py` counts how many days each medicine was
+`bash/diabetes-log-summary.py` counts how many days each medicine was
 ticked as taken. The `OTHER_MEDICINES` list near the top of the
 script holds example names — replace them with your own, spelled the
 same way as the `- **Name Dose:**` lines in your template.
@@ -91,9 +112,11 @@ PM doses:
 ## Privacy
 
 Your real daily logs and summaries are personal health records. The
-included `.gitignore` keeps `diabetes_log_*.md` and `summaries/` out
-of Git — keep it that way if you fork this repository, and check
-before committing that no filled-in log is included.
+included `bash/.local/.gitignore` keeps `diabetes_log_*.md`,
+`summaries/`, and a personal `diabetes_meal_plan_template.md` (the
+name without `.example`) out of Git — keep it that way if you fork
+this repository, and check before committing that no filled-in log
+or filled-in template is included.
 
 ## License
 
