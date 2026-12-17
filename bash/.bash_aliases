@@ -145,7 +145,8 @@ alias ga='git add .'               # Stage every single modification locally
 alias gc='git commit -m'           # Commit quickly with an inline message string
 alias gp='git push -u origin main' # Stream local commits upstream to main branch
 alias gl='git pull'                # Fetch and merge remote modifications cleanly
-alias gd='git diff'                # View localized uncommitted syntax delta differences
+alias gd='git --no-pager diff'     # View localized uncommitted syntax delta differences without the pager
+alias gdp='git diff'               # View localized uncommitted syntax delta differences with the pager
 alias gll="git log --oneline --graph --decorate"
 
 # Advanced tree graph log layout (Perfect for monitoring complex cross-machine merges)
