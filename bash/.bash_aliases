@@ -110,6 +110,7 @@ alias mv="mv -i"
 # Quick reload of the shell environment variables and rules
 alias reload="clear && source ~/.bashrc && echo '🔄 Bash configuration successfully reloaded!'"
 alias cls="clear"
+alias task="journalctl --user -b | grep -i plasmashell | tail -50"
 
 # =========================================================================
 # Dotfiles & GNU Stow
@@ -188,4 +189,15 @@ wp-push() {
 
   echo "🚀 Source code successfully secured on GitHub!"
   popd >/dev/null
+
+}
+
+fix-taskbar() {
+  kquitapp6 plasmashell
+  rm -rf ~/.cache/plasmashell
+  kstart plasmashell
+}
+
+fixbar() {
+  fix-taskbar
 }
